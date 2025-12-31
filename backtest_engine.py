@@ -128,6 +128,22 @@ class DataLoader:
         # Forward-fill missing values (handles holidays and missing data)
         combined_df = combined_df.fillna(method='ffill')
         
+        # Clean data: Remove unrealistic daily returns (>50% or <-50%)
+        # This handles data glitches like unadjusted splits (e.g., NIFTYBEES Dec 2019)
+        pct_change = combined_df.pct_change()
+        mask = (pct_change > 0.5) | (pct_change < -0.5)
+        
+        if mask.any().any():
+            print("\nWARNING: Detected data anomalies (daily change > 50%). Cleaning data...")
+            # We iterate to handle consecutive anomalies if any
+            for col in combined_df.columns:
+                anomalies = mask[col]
+                if anomalies.any():
+                    print(f"  Cleaning {anomalies.sum()} anomalies in {col}")
+                    # Replace anomaly with NaN then forward fill
+                    combined_df.loc[anomalies, col] = np.nan
+                    combined_df[col] = combined_df[col].ffill()
+        
         # Drop rows where all values are NaN (before any ETF started trading)
         combined_df = combined_df.dropna(how='all')
         

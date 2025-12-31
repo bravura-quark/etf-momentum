@@ -210,7 +210,7 @@ CAGR = (Final Value / Initial Value)^(1 / Years) - 1
 - **10-15%:** Good for equity strategies
 - **15-20%:** Very good
 - **20%+:** Excellent
-- **Our 6M Strategy:** 56.21% (exceptional, but see caveats)
+- **Our 6M Strategy:** 13.52% (slightly better than 12.18% benchmark)
 
 **Important:** CAGR doesn't show volatility or drawdowns.
 
@@ -224,7 +224,7 @@ CAGR = (Final Value / Initial Value)^(1 / Years) - 1
 - **<15%:** Low volatility
 - **15-25%:** Moderate (typical for equity)
 - **25%+:** High volatility
-- **Our 6M Strategy:** 1054.91% (extremely high - see caveats)
+- **Our 6M Strategy:** 23.59% (moderate)
 
 **Note:** Higher volatility = bumpier ride, even if long-term returns are good.
 
@@ -242,7 +242,7 @@ Sharpe = (CAGR - Risk-Free Rate) / Volatility
 - **0.5-1.0:** Acceptable
 - **1.0-2.0:** Good
 - **2.0+:** Excellent
-- **Our 6M Strategy:** 0.32 (acceptable, but not exceptional)
+- **Our 6M Strategy:** 0.39 (acceptable)
 
 **Key Insight:** Despite high CAGR, Sharpe is moderate due to high volatility.
 
@@ -258,7 +258,7 @@ Sharpe = (CAGR - Risk-Free Rate) / Volatility
 - **20-40%:** Moderate risk (typical for equity)
 - **40-60%:** High risk
 - **60%+:** Very high risk
-- **Our 6M Strategy:** 43.48% (moderate-high)
+- **Our 6M Strategy:** 42.80% (high)
 
 **Psychological Impact:** Can you stomach a 43% loss without panic selling?
 
@@ -276,7 +276,7 @@ Calmar = CAGR / |Max Drawdown|
 - **0.5-1.0:** Acceptable
 - **1.0-2.0:** Good
 - **2.0+:** Excellent
-- **Our 6M Strategy:** 1.29 (good)
+- **Our 6M Strategy:** 0.32 (acceptable)
 
 **Key Insight:** Strategy generates good returns relative to worst drawdown.
 
@@ -289,15 +289,15 @@ Calmar = CAGR / |Max Drawdown|
 - **50-60%:** Average
 - **60-70%:** Good
 - **70%+:** Very consistent
-- **Our 6M Strategy:** 65% (good consistency)
+- **Our 6M Strategy:** 62.5% (good consistency)
 
 #### 7. **Best/Worst 12M Returns**
 
 **What it is:** Best and worst rolling 12-month returns.
 
 **Our 6M Strategy:**
-- **Best:** +4945.98% (exceptional year)
-- **Worst:** -28.32% (tough year)
+- **Best:** +118.41% (strong year)
+- **Worst:** -28.81% (tough year)
 
 **Interpretation:** Shows the range of possible annual outcomes.
 
@@ -307,8 +307,8 @@ Calmar = CAGR / |Max Drawdown|
 
 | Priority | Choose |
 |----------|--------|
-| Highest absolute returns | 6M (56.21% CAGR) |
-| Best risk-adjusted returns | 3M (0.36 Sharpe) |
+| Highest absolute returns | 6M (13.52% CAGR) |
+| Best risk-adjusted returns | 6M (0.39 Sharpe) |
 | Lowest drawdown | 3M (32.80%) |
 | Most consistent | 6M or 9M (65% win rate) |
 | Lowest turnover | 12M (208% annual) |
@@ -348,8 +348,8 @@ Calmar = CAGR / |Max Drawdown|
 **Issue:** Strategy optimized on historical data may not work in future.
 
 **Concerns:**
-- 6M lookback performed exceptionally well (56% CAGR)
-- This may be partially due to specific market conditions (2015-2024)
+- 6M lookback performed well (13.5% CAGR)
+- This is only slightly better than benchmark (12.2% CAGR)
 - Future performance likely to be lower
 
 **Mitigation:**
@@ -429,8 +429,8 @@ Calmar = CAGR / |Max Drawdown|
 ### 10. **Data Quality Issues**
 
 **Observed:**
-- Some volatility values unusually high (>1000%)
-- May indicate data errors or calculation issues
+- NIFTYBEES price split in Dec 2019 caused data anomalies
+- Fixed by data cleaning filter in the engine
 - MID150BEES limited history (from 2019)
 
 **Recommendation:** Validate data independently before live trading.
@@ -465,7 +465,7 @@ Calmar = CAGR / |Max Drawdown|
    - Scale up gradually
 
 2. **Set Realistic Expectations**
-   - Expect 15-25% CAGR (not 56%)
+   - Expect 12-15% CAGR (realistic expectation)
    - Expect 30-50% drawdowns
    - Expect 2-3 losing years per decade
 

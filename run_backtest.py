@@ -5,9 +5,7 @@ Run backtests with configurable parameters and generate comprehensive reports.
 """
 
 import argparse
-import sys
 from datetime import datetime
-from pathlib import Path
 from typing import Dict
 import pandas as pd
 import numpy as np
@@ -62,15 +60,16 @@ class MomentumBacktester:
         print(f"Total rebalance dates: {len(rebalance_dates)}")
         
         # Initialize portfolio tracking
-        initial_value = 100000  # Starting with ₹1 lakh
+        initial_value = 100000.0  # Starting with ₹1 lakh
         portfolio_values = pd.Series(index=prices_df.index, dtype=float)
         portfolio_values.iloc[0] = initial_value
         
-        current_weights = {ticker: 0.0 for ticker in prices_df.columns}
-        current_value = initial_value
+        # Track holdings (units) and cash
+        current_holdings = {ticker: 0.0 for ticker in prices_df.columns}
+        current_cash = initial_value
         
-        # Track daily holdings
-        last_rebalance_idx = 0
+        # Track daily portfolio value
+        current_value = initial_value
         
         print("\nRunning backtest simulation...")
         
@@ -84,37 +83,81 @@ class MomentumBacktester:
                     prices_df, date, lookback_window
                 )
                 
-                # Rebalance portfolio
-                new_weights, transaction_cost = portfolio_manager.rebalance_portfolio(
-                    date, signals, current_weights, list(prices_df.columns)
+                # Get current portfolio value for rebalancing
+                # Value = Cash + Sum(Units * Price)
+                current_total_value = current_cash
+                current_weights_from_holdings = {}
+                
+                for ticker in current_holdings:
+                    units = current_holdings[ticker]
+                    if units > 0:
+                        pos_value = units * prices_df[ticker].iloc[i]
+                        current_total_value += pos_value
+                        current_weights_from_holdings[ticker] = pos_value
+                
+                # Normalize weights
+                if current_total_value > 0:
+                    current_weights_from_holdings = {
+                        k: v / current_total_value for k, v in current_weights_from_holdings.items()
+                    }
+                
+                # Calculate target weights (using existing logic)
+                new_weights, _ = portfolio_manager.rebalance_portfolio(
+                    date, signals, current_weights_from_holdings, list(prices_df.columns)
                 )
                 
-                # Apply transaction costs
-                current_value *= (1 - transaction_cost)
+                # Calculate Turnover Cost
+                # We need to manually calculate turnover based on value changes
+                # But to keep it simple and clean, allow the manager to give us target weights
+                # And we assume the cost estimate from manager is approx correct or we recalculate it?
+                # Better: Recalculate cost based on value traded.
                 
-                # Update weights
-                current_weights = new_weights
-                last_rebalance_idx = i
-            
-            # Calculate daily portfolio value
-            if i > 0:
-                # Calculate returns for each position
-                daily_return = 0.0
+                # Determine target value for each ETF
+                target_values = {t: current_total_value * w for t, w in new_weights.items()}
+                
+                # Calculate trades and actual cost
+                total_traded_value = 0.0
+                new_holdings = current_holdings.copy()
                 
                 for ticker in prices_df.columns:
-                    if current_weights[ticker] > 0:
-                        price_return = (prices_df[ticker].iloc[i] / prices_df[ticker].iloc[i-1]) - 1
-                        daily_return += current_weights[ticker] * price_return
+                    price = prices_df[ticker].iloc[i]
+                    if pd.isna(price) or price <= 0:
+                        continue
+                        
+                    current_pos_value = current_holdings[ticker] * price
+                    target_pos_value = target_values.get(ticker, 0.0)
+                    
+                    trade_value = abs(target_pos_value - current_pos_value)
+                    total_traded_value += trade_value
+                    
+                    # Update holdings (units)
+                    new_holdings[ticker] = target_pos_value / price
                 
-                # Add cash return (prorated daily)
-                cash_weight = portfolio_manager.get_cash_weight(current_weights)
-                if cash_weight > 0:
-                    daily_cash_return = (self.config.cash_return_rate / 100.0) / 252.0
-                    daily_return += cash_weight * daily_cash_return
+                # Apply transaction cost
+                cost = total_traded_value * (self.config.transaction_cost_bps / 10000.0)
                 
-                # Update portfolio value
-                current_value *= (1 + daily_return)
+                # Update cash (Cash = Total Value - Invested Value - Cost)
+                invested_value = sum(new_holdings[t] * prices_df[t].iloc[i] for t in new_holdings if new_holdings[t] > 0 and not pd.isna(prices_df[t].iloc[i]))
+                current_cash = current_total_value - invested_value - cost
+                
+                current_holdings = new_holdings
             
+            # Update Portfolio Value for the day
+            # Value = Cash + Sum(Holdings * Price)
+            daily_invested_value = 0.0
+            for ticker, units in current_holdings.items():
+                price = prices_df[ticker].iloc[i]
+                if units > 0:
+                    if pd.isna(price): 
+                        continue 
+                    daily_invested_value += units * price
+            
+            # Accrue interest on cash (daily)
+            if current_cash > 0:
+                daily_interest = current_cash * ((self.config.cash_return_rate / 100.0) / 252.0)
+                current_cash += daily_interest
+                
+            current_value = current_cash + daily_invested_value
             portfolio_values.iloc[i] = current_value
         
         print(f"\nBacktest complete!")
